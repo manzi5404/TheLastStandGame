@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Last Stand</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            overflow: hidden;
+            background: #000;
+            color: #fff;
+        }
+
+        /* Loading Screen Styles */
+        #loading-screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            z-index: 200;
+        }
+
+        .loading-circle {
+            width: 80px;
+            height: 80px;
+            border: 8px solid rgba(255, 0, 85, 0.3);
+            border-top: 8px solid #ff0055;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+/* Add this to your existing CSS */
+#main-menu {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+    z-index: 99;
+    overflow-y: auto; /* Add this line */
+    padding: 20px 0; /* Add this line */
+}
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.5rem;
+            text-shadow: 0 0 10px #ff0055;
+        }
+
+        .loading-dots {
+            display: inline-block;
+            width: 20px;
+            text-align: left;
+        }
+
+        /* Intro Screen Styles */
+        #intro-screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            z-index: 100;
+            animation: introBackground 10s infinite alternate;
+        }
+
+        @keyframes introBackground {
+            0% { background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%); }
+            100% { background: linear-gradient(135deg, #16213e 0%, #1a1a2e 50%, #0f0f23 100%); }
+        }
+
+        .game-title {
+            font-size: 4rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.3rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px #ff0055, 0 0 20px #ff0055, 0 0 30px #ff0055;
+            animation: titlePulse 2s infinite alternate;
+        }
+
+        @keyframes titlePulse {
+            0% { transform: scale(1); text-shadow: 0 0 10px #ff0055, 0 0 20px #ff0055, 0 0 30px #ff0055; }
+            100% { transform: scale(1.05); text-shadow: 0 0 15px #ff0055, 0 0 25px #ff0055, 0 0 40px #ff0055; }
+        }
+
+        .tagline {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 5px #00aaff;
+            animation: taglineFade 3s infinite alternate;
+        }
+
+        @keyframes taglineFade {
+            0% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .team-credits {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 101;
+        }
+
+        .credit-item {
+            margin: 1.5rem 0;
+            font-size: 2rem;
+            text-shadow: 0 0 10px #00ffaa;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: creditFadeIn 1.5s forwards;
+        }
+
+        @keyframes creditFadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .made-by {
+            margin-top: 3rem;
+            font-size: 1.5rem;
+            text-shadow: 0 0 10px #ffaa00;
+            opacity: 0;
+            animation: madeByFadeIn 2s 6s forwards;
+        }
+
+        @keyframes madeByFadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Menu Styles */
+        #main-menu {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+            z-index: 99;
+        }
+
+        .menu-title {
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 10px #ff0055;
+        }
+
+        .menu-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 2px solid #ff0055;
+            width: 500px;
+            max-width: 90%;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            text-shadow: 0 0 5px #00aaff;
+        }
+
+        .menu-button {
+            width: 100%;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            font-size: 1.2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #ff0055;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-button:hover {
+            background: rgba(255, 0, 85, 0.3);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #ff0055;
+        }
+
+        .menu-button.active {
+            background: rgba(255, 0, 85, 0.5);
+            box-shadow: 0 0 20px #ff0055;
+        }
+
+        .menu-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .menu-button:hover::before {
+            left: 100%;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .button-row .menu-button {
+            flex: 1;
+        }
+
+        /* Name Entry Styles */
+        #name-entry {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 98;
+        }
+
+        .name-form {
+            background: rgba(26, 26, 46, 0.9);
+            padding: 2rem;
+            border-radius: 10px;
+            border: 2px solid #00aaff;
+            box-shadow: 0 0 20px #00aaff;
+        }
+
+        .name-input {
+            width: 300px;
+            padding: 0.8rem;
+            margin: 1rem 0;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #00aaff;
+            color: white;
+            font-size: 1rem;
+        }
+
+        /* Game UI Styles */
+        #game-ui {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .player-ui {
+            position: absolute;
+            top: 20px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 5px;
+            min-width: 200px;
+        }
+
+        #player1-ui {
+            left: 20px;
+            border-left: 4px solid #ff0055;
+        }
+
+        #player2-ui {
+            right: 20px;
+            border-left: 4px solid #00aaff;
+        }
+
+        .health-bar {
+            height: 20px;
+            background: rgba(255, 0, 0, 0.3);
+            border-radius: 3px;
+            margin: 5px 0;
+            overflow: hidden;
+        }
+
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff0000, #ff5e00);
+            transition: width 0.3s;
+        }
+
+        .ammo-counter {
+            margin: 5px 0;
+            font-size: 0.9rem;
+        }
+
+        .wave-indicator {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 5px;
+            border: 2px solid #00ffaa;
+            text-align: center;
+        }
+
+        .score-counter {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 5px;
+            border: 2px solid #ffaa00;
+            font-size: 1.2rem;
+        }
+
+        /* Game Over Screen */
+        #game-over {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 97;
+        }
+
+        .game-over-title {
+            font-size: 4rem;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        .final-score {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 10px #ffaa00;
+        }
+
+        /* Canvas */
+        #game-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* Instructions */
+        #instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            max-width: 300px;
+            display: none;
+        }
+
+        .player-controls {
+            margin: 5px 0;
+        }
+
+        .p1-controls {
+            color: #ff0055;
+        }
+
+        .p2-controls {
+            color: #00aaff;
+        }
+
+        /* Skip Intro */
+        #skip-intro {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            z-index: 102;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="loading-circle"></div>
+        <div class="loading-text">Loading<span class="loading-dots"></span></div>
+    </div>
+
+    <!-- Intro Screen -->
+    <div id="intro-screen">
+        <div class="game-title">The Last Stand</div>
+        <div class="tagline">One fight. One chance. One last stand.</div>
+    </div>
+
+    <!-- Team Credits -->
+    <div id="team-credits" class="team-credits">
+        <div class="credit-item" style="animation-delay: 0.5s">Manzi Lucky – Lead Coder</div>
+        <div class="credit-item" style="animation-delay: 2s">Nyarwaya Kenny – Gameplay Programmer</div>
+        <div class="credit-item" style="animation-delay: 3.5s">Cyusa A. Brunain – Designer & UI Artist</div>
+        <div class="credit-item" style="animation-delay: 5s">Shema Junior – QA & Tester (Gamer)</div>
+        <div class="made-by">Made by The Dreamers</div>
+    </div>
+
+    <!-- Main Menu -->
+    <div id="main-menu">
+        <div class="menu-title">THE LAST STAND</div>
+        
+        <div class="menu-section">
+            <div class="section-title">Game Mode</div>
+            <button class="menu-button" id="single-player-btn">Single Player</button>
+            <button class="menu-button" id="multiplayer-btn">Local Multiplayer</button>
+        </div>
+        
+        <div class="menu-section" id="level-section" style="display: none;">
+            <div class="section-title" id="level-title">Select Level</div>
+            <div class="button-row" id="level-buttons"></div>
+        </div>
+        
+        <div class="menu-section">
+            <div class="section-title">Difficulty</div>
+            <div class="button-row">
+                <button class="menu-button difficulty-btn active" data-difficulty="easy">Easy</button>
+                <button class="menu-button difficulty-btn" data-difficulty="medium">Medium</button>
+                <button class="menu-button difficulty-btn" data-difficulty="hard">Hard</button>
+            </div>
+        </div>
+        
+        <div class="menu-section">
+            <button class="menu-button" id="start-game-btn" style="display: none;">Play Game</button>
+            <button class="menu-button" id="quit-btn">Quit</button>
+        </div>
+    </div>
+
+    <!-- Name Entry -->
+    <div id="name-entry">
+        <div class="name-form">
+            <h2 id="name-prompt">Enter Player Name</h2>
+            <input type="text" class="name-input" id="player1-name" placeholder="Player 1 Name" maxlength="15">
+            <input type="text" class="name-input" id="player2-name" placeholder="Player 2 Name" maxlength="15" style="display: none;">
+            <button class="menu-button" id="confirm-names-btn">Start Game</button>
+        </div>
+    </div>
+
+    <!-- Game UI -->
+    <div id="game-ui">
+        <div id="player1-ui" class="player-ui">
+            <div id="player1-name-display">Player 1</div>
+            <div class="health-bar">
+                <div id="player1-health" class="health-fill" style="width: 100%"></div>
+            </div>
+            <div id="player1-ammo" class="ammo-counter">Pistol: 12/12</div>
+        </div>
+        
+        <div id="player2-ui" class="player-ui" style="display: none;">
+            <div id="player2-name-display">Player 2</div>
+            <div class="health-bar">
+                <div id="player2-health" class="health-fill" style="width: 100%"></div>
+            </div>
+            <div id="player2-ammo" class="ammo-counter">Pistol: 12/12</div>
+        </div>
+        
+        <div id="wave-indicator" class="wave-indicator">Wave: 1</div>
+        <div id="score-counter" class="score-counter">Score: 0</div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="game-over">
+        <div class="game-over-title">GAME OVER</div>
+        <div id="final-score" class="final-score">Score: 0</div>
+        <button class="menu-button" id="restart-btn">Play Again</button>
+        <button class="menu-button" id="menu-btn">Main Menu</button>
+    </div>
+<!-- Victory Screen -->
+<div id="victory-screen" style="display: none; position: absolute; width: 100%; height: 100%; flex-direction: column; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.8); z-index: 97;">
+    <div style="font-size: 4rem; margin-bottom: 2rem; text-shadow: 0 0 10px #00ff00;">VICTORY!</div>
+    <div id="victory-message" style="font-size: 2rem; margin-bottom: 2rem; text-shadow: 0 0 10px #00aaff;">Level Complete!</div>
+    <button class="menu-button" id="next-level-btn">Next Level</button>
+    <button class="menu-button" id="victory-menu-btn">Main Menu</button>
+</div>
+    <!-- Instructions -->
+    <div id="instructions">
+        <div class="player-controls p1-controls">Player 1: WASD=Move, Space=Shoot, R=Reload, E=Knife, 1=Switch Weapon</div>
+        <div class="player-controls p2-controls" style="display: none;">Player 2: Arrows=Move, Enter=Shoot, Shift=Reload, Ctrl=Knife, U=Switch Weapon</div>
+    </div>
+
+    <!-- Skip Intro -->
+    <div id="skip-intro">Press ESC to skip intro</div>
+
+    <!-- Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Audio Elements -->
+    <audio id="bg-music" loop>
+        <source src="https://assets.codepen.io/1468070/ambient-pad.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="shoot-sound">
+        <source src="https://assets.codepen.io/1468070/laser-shot.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="reload-sound">
+        <source src="https://assets.codepen.io/1468070/weapon-reload.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="hit-sound">
+        <source src="https://assets.codepen.io/1468070/hit-sound.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="death-sound">
+        <source src="https://assets.codepen.io/1468070/explosion.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Game Configuration
+        const config = {
+            // Canvas settings
+            canvasWidth: 1200,
+            canvasHeight: 700,
+            
+            // Player settings
+            playerSize: 30,
+            playerSpeed: 5,
+            playerHealth: 100,
+            
+            // Weapon settings
+            pistolAmmo: 12,
+            rifleAmmo: 30,
+            bulletSpeed: 10,
+            bulletSize: 5,
+            knifeRange: 40,
+            knifeCooldown: 500, // ms
+            
+            // Enemy settings
+            enemySize: 25,
+            enemySpeed: 2,
+            enemyDamage: 10,
+            enemyHealth: 30,
+            
+            // Wave settings
+            initialEnemies: 5,
+            enemiesPerWave: 3,
+            waveCooldown: 5000, // ms
+            
+            // Arena settings
+            boundaryPadding: 50,
+            obstacleCount: 10
+        };
+
+        // Difficulty Settings
+        const difficultySettings = {
+            easy: {
+                enemySpeedMultiplier: 0.7,
+                enemyDamageMultiplier: 0.5,
+                enemyHealthMultiplier: 0.8,
+                initialEnemiesMultiplier: 0.7,
+                enemiesPerWaveMultiplier: 0.7,
+                playerHealthMultiplier: 1.2
+            },
+            medium: {
+                enemySpeedMultiplier: 1.0,
+                enemyDamageMultiplier: 1.0,
+                enemyHealthMultiplier: 1.0,
+                initialEnemiesMultiplier: 1.0,
+                enemiesPerWaveMultiplier: 1.0,
+                playerHealthMultiplier: 1.0
+            },
+            hard: {
+                enemySpeedMultiplier: 1.5,
+                enemyDamageMultiplier: 1.5,
+                enemyHealthMultiplier: 1.3,
+                initialEnemiesMultiplier: 1.5,
+                enemiesPerWaveMultiplier: 1.5,
+                playerHealthMultiplier: 0.8
+            }
+        };
+
+        // Game State
+        let gameState = {
+            // Game mode: 'menu', 'singlePlayer', 'multiplayer', 'gameOver'
+            mode: 'loading',
+            players: [],
+            enemies: [],
+            bullets: [],
+            particles: [],
+            obstacles: [],
+            wave: 1,
+            score: 0,
+            lastWaveTime: 0,
+            lastKnifeTime: 0,
+            screenShake: 0,
+            currentLevel: 1,
+            selectedLevel: 1,
+            difficulty: 'medium',
+            isPaused: false
+        };
+
+        // DOM Elements
+        const loadingScreen = document.getElementById('loading-screen');
+        const loadingDots = document.querySelector('.loading-dots');
+        const introScreen = document.getElementById('intro-screen');
+        const teamCredits = document.getElementById('team-credits');
+        const mainMenu = document.getElementById('main-menu');
+        const levelSection = document.getElementById('level-section');
+        const levelTitle = document.getElementById('level-title');
+        const levelButtons = document.getElementById('level-buttons');
+        const nameEntry = document.getElementById('name-entry');
+        const gameUI = document.getElementById('game-ui');
+        const gameOver = document.getElementById('game-over');
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const player1NameInput = document.getElementById('player1-name');
+        const player2NameInput = document.getElementById('player2-name');
+        const namePrompt = document.getElementById('name-prompt');
+        const player2UI = document.getElementById('player2-ui');
+        const p2Controls = document.querySelector('.p2-controls');
+        const skipIntro = document.getElementById('skip-intro');
+        const instructions = document.getElementById('instructions');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const singlePlayerBtn = document.getElementById('single-player-btn');
+        const multiplayerBtn = document.getElementById('multiplayer-btn');
+        const confirmNamesBtn = document.getElementById('confirm-names-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const menuBtn = document.getElementById('menu-btn');
+        const quitBtn = document.getElementById('quit-btn');
+
+        // Audio Elements
+        const bgMusic = document.getElementById('bg-music');
+        const shootSound = document.getElementById('shoot-sound');
+        const reloadSound = document.getElementById('reload-sound');
+        const hitSound = document.getElementById('hit-sound');
+        const deathSound = document.getElementById('death-sound');
+
+        // Initialize Canvas
+        function initCanvas() {
+            canvas.width = config.canvasWidth;
+            canvas.height = config.canvasHeight;
+            canvas.style.width = '100%';
+            canvas.style.height = '100%';
+        }
+
+        // Player Class
+        class Player {
+            constructor(x, y, controls, color, name, isPlayer2 = false) {
+                this.x = x;
+                this.y = y;
+                this.width = config.playerSize;
+                this.height = config.playerSize;
+                this.health = config.playerHealth * difficultySettings[gameState.difficulty].playerHealthMultiplier;
+                this.maxHealth = config.playerHealth * difficultySettings[gameState.difficulty].playerHealthMultiplier;
+                this.controls = controls;
+                this.color = color;
+                this.name = name;
+                this.isPlayer2 = isPlayer2;
+                this.gunAngle = 0;
+                
+                // Weapon system
+                this.weapons = {
+                    knife: { type: 'knife', ammo: Infinity, maxAmmo: Infinity },
+                    pistol: { type: 'pistol', ammo: config.pistolAmmo, maxAmmo: config.pistolAmmo },
+                    rifle: { type: 'rifle', ammo: config.rifleAmmo, maxAmmo: config.rifleAmmo }
+                };
+                
+                this.currentWeapon = 'pistol';
+                this.isReloading = false;
+                this.reloadTime = 1000; // ms
+            }
+            
+            update() {
+                // Movement
+                if (this.controls.left && this.x > config.boundaryPadding) {
+                    this.x -= config.playerSpeed;
+                }
+                if (this.controls.right && this.x < config.canvasWidth - config.playerSize - config.boundaryPadding) {
+                    this.x += config.playerSpeed;
+                }
+                if (this.controls.up && this.y > config.boundaryPadding) {
+                    this.y -= config.playerSpeed;
+                }
+                if (this.controls.down && this.y < config.canvasHeight - config.playerSize - config.boundaryPadding) {
+                    this.y += config.playerSpeed;
+                }
+                
+                // Update gun angle based on mouse position
+                this.gunAngle = Math.atan2(
+                    this.controls.mouseY - (this.y + this.height/2),
+                    this.controls.mouseX - (this.x + this.width/2)
+                );
+                
+                // Boundary check
+                this.x = Math.max(config.boundaryPadding, Math.min(config.canvasWidth - config.playerSize - config.boundaryPadding, this.x));
+                this.y = Math.max(config.boundaryPadding, Math.min(config.canvasHeight - config.playerSize - config.boundaryPadding, this.y));
+            }
+            
+            draw() {
+                // Draw player
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                // Draw gun pointer
+                if (this.currentWeapon !== 'knife') {
+                    const gunLength = 20;
+                    const gunX = this.x + this.width/2 + Math.cos(this.gunAngle) * gunLength;
+                    const gunY = this.y + this.height/2 + Math.sin(this.gunAngle) * gunLength;
+                    
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + this.width/2, this.y + this.height/2);
+                    ctx.lineTo(gunX, gunY);
+                    ctx.stroke();
+                    
+                    // Draw gun tip
+                    ctx.fillStyle = '#ffcc00';
+                    ctx.beginPath();
+                    ctx.arc(gunX, gunY, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                // Draw player name
+                ctx.fillStyle = 'white';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(this.name, this.x + this.width/2, this.y - 10);
+                
+                // Draw health bar above player
+                const barWidth = 30;
+                const barHeight = 5;
+                ctx.fillStyle = 'red';
+                ctx.fillRect(this.x + (this.width - barWidth)/2, this.y - 20, barWidth, barHeight);
+                ctx.fillStyle = 'green';
+                ctx.fillRect(this.x + (this.width - barWidth)/2, this.y - 20, barWidth * (this.health / this.maxHealth), barHeight);
+            }
+            
+            takeDamage(amount) {
+                this.health -= amount;
+                if (this.health <= 0) {
+                    this.health = 0;
+                    // Create death particles
+                    for (let i = 0; i < 15; i++) {
+                        gameState.particles.push({
+                            x: this.x + this.width/2,
+                            y: this.y + this.height/2,
+                            size: Math.random() * 5 + 2,
+                            color: this.color,
+                            speedX: (Math.random() - 0.5) * 10,
+                            speedY: (Math.random() - 0.5) * 10,
+                            life: 30
+                        });
+                    }
+                    deathSound.currentTime = 0;
+                    deathSound.play();
+                } else {
+                    hitSound.currentTime = 0;
+                    hitSound.play();
+                    // Screen shake on hit
+                    gameState.screenShake = 10;
+                }
+            }
+            
+            shoot() {
+                if (this.isReloading) return false;
+                
+                const weapon = this.weapons[this.currentWeapon];
+                
+                if (weapon.ammo <= 0) {
+                    this.reload();
+                    return false;
+                }
+                
+                if (weapon.type !== 'knife') {
+                    weapon.ammo--;
+                    
+                    // Create bullet
+                    gameState.bullets.push({
+                        x: this.x + this.width/2,
+                        y: this.y + this.height/2,
+                        size: config.bulletSize,
+                        speedX: Math.cos(this.gunAngle) * config.bulletSpeed,
+                        speedY: Math.sin(this.gunAngle) * config.bulletSpeed,
+                        color: this.color,
+                        player: this
+                    });
+                    
+                    shootSound.currentTime = 0;
+                    shootSound.play();
+                    
+                    return true;
+                }
+                
+                return false;
+            }
+            
+            useKnife() {
+                if (Date.now() - gameState.lastKnifeTime < config.knifeCooldown) return false;
+                
+                gameState.lastKnifeTime = Date.now();
+                
+                // Check for enemies in range
+                for (const enemy of gameState.enemies) {
+                    const dx = enemy.x - (this.x + this.width/2);
+                    const dy = enemy.y - (this.y + this.height/2);
+                    const distance = Math.sqrt(dx*dx + dy*dy);
+                    
+                    if (distance < config.knifeRange) {
+                        enemy.takeDamage(50); // Knife does more damage
+                        
+                        // Create hit particles
+                        for (let i = 0; i < 5; i++) {
+                            gameState.particles.push({
+                                x: enemy.x + enemy.width/2,
+                                y: enemy.y + enemy.height/2,
+                                size: Math.random() * 3 + 1,
+                                color: 'red',
+                                speedX: (Math.random() - 0.5) * 5,
+                                speedY: (Math.random() - 0.5) * 5,
+                                life: 20
+                            });
+                        }
+                        
+                        hitSound.currentTime = 0;
+                        hitSound.play();
+                        
+                        return true;
+                    }
+                }
+                
+                return false;
+            }
+            
+            reload() {
+                if (this.isReloading) return;
+                
+                const weapon = this.weapons[this.currentWeapon];
+                if (weapon.ammo === weapon.maxAmmo) return;
+                
+                this.isReloading = true;
+                reloadSound.currentTime = 0;
+                reloadSound.play();
+                
+                setTimeout(() => {
+                    weapon.ammo = weapon.maxAmmo;
+                    this.isReloading = false;
+                }, this.reloadTime);
+            }
+            
+            switchWeapon(weaponType) {
+                if (this.weapons[weaponType]) {
+                    this.currentWeapon = weaponType;
+                }
+            }
+        }
+
+        // Enemy Class
+        class Enemy {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.width = config.enemySize;
+                this.height = config.enemySize;
+                this.health = config.enemyHealth * difficultySettings[gameState.difficulty].enemyHealthMultiplier;
+                this.maxHealth = config.enemyHealth * difficultySettings[gameState.difficulty].enemyHealthMultiplier;
+                this.speed = config.enemySpeed * difficultySettings[gameState.difficulty].enemySpeedMultiplier;
+                this.color = '#ff5555';
+                this.target = null;
+            }
+            
+            update() {
+                // Find nearest player as target
+                if (!this.target || !gameState.players.includes(this.target)) {
+                    let closestDistance = Infinity;
+                    for (const player of gameState.players) {
+                        const dx = player.x - this.x;
+                        const dy = player.y - this.y;
+                        const distance = Math.sqrt(dx*dx + dy*dy);
+                        
+                        if (distance < closestDistance) {
+                            closestDistance = distance;
+                            this.target = player;
+                        }
+                    }
+                }
+                
+                // Move towards target
+                if (this.target) {
+                    const dx = this.target.x - this.x;
+                    const dy = this.target.y - this.y;
+                    const distance = Math.sqrt(dx*dx + dy*dy);
+                    
+                    if (distance > 0) {
+                        this.x += (dx / distance) * this.speed;
+                        this.y += (dy / distance) * this.speed;
+                    }
+                }
+                
+                // Boundary check
+                this.x = Math.max(config.boundaryPadding, Math.min(config.canvasWidth - config.enemySize - config.boundaryPadding, this.x));
+                this.y = Math.max(config.boundaryPadding, Math.min(config.canvasHeight - config.enemySize - config.boundaryPadding, this.y));
+            }
+            
+            draw() {
+                // Draw enemy
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                // Draw health bar
+                const barWidth = 25;
+                const barHeight = 3;
+                ctx.fillStyle = 'red';
+                ctx.fillRect(this.x + (this.width - barWidth)/2, this.y - 10, barWidth, barHeight);
+                ctx.fillStyle = 'yellow';
+                ctx.fillRect(this.x + (this.width - barWidth)/2, this.y - 10, barWidth * (this.health / this.maxHealth), barHeight);
+            }
+            
+            takeDamage(amount) {
+                this.health -= amount;
+                
+                // Create hit particles
+                for (let i = 0; i < 5; i++) {
+                    gameState.particles.push({
+                        x: this.x + this.width/2,
+                        y: this.y + this.height/2,
+                        size: Math.random() * 3 + 1,
+                        color: 'yellow',
+                        speedX: (Math.random() - 0.5) * 5,
+                        speedY: (Math.random() - 0.5) * 5,
+                        life: 20
+                    });
+                }
+                
+                if (this.health <= 0) {
+                    gameState.score += 10;
+                    
+                    // Create death particles
+                    for (let i = 0; i < 10; i++) {
+                        gameState.particles.push({
+                            x: this.x + this.width/2,
+                            y: this.y + this.height/2,
+                            size: Math.random() * 5 + 2,
+                            color: this.color,
+                            speedX: (Math.random() - 0.5) * 10,
+                            speedY: (Math.random() - 0.5) * 10,
+                            life: 30
+                        });
+                    }
+                    
+                    return true; // Enemy died
+                }
+                
+                return false; // Enemy still alive
+            }
+        }
+
+        // Initialize Game
+        function initGame() {
+            initCanvas();
+            setupEventListeners();
+            simulateLoading();
+        }
+
+        // Simulate Loading Process
+        function simulateLoading() {
+            let dots = 0;
+            const dotInterval = setInterval(() => {
+                dots = (dots + 1) % 4;
+                loadingDots.textContent = '.'.repeat(dots);
+            }, 500);
+            
+            // Simulate loading time (3 seconds)
+            setTimeout(() => {
+                clearInterval(dotInterval);
+                loadingScreen.style.display = 'none';
+                startIntro();
+            }, 3000);
+        }
+
+        // Start Intro Sequence
+        function startIntro() {
+            gameState.mode = 'intro';
+            introScreen.style.display = 'flex';
+            teamCredits.style.display = 'none';
+            mainMenu.style.display = 'none';
+            nameEntry.style.display = 'none';
+            gameUI.style.display = 'none';
+            gameOver.style.display = 'none';
+            instructions.style.display = 'none';
+            skipIntro.style.display = 'block';
+            
+            // Start background music
+            bgMusic.volume = 0.5;
+            bgMusic.play();
+            
+            // Show intro for 3 seconds, then credits
+            setTimeout(() => {
+                introScreen.style.display = 'none';
+                teamCredits.style.display = 'flex';
+                
+                // After credits, show main menu
+                setTimeout(() => {
+                    teamCredits.style.display = 'none';
+                    showMainMenu();
+                }, 8000); // 8 seconds for credits
+            }, 3000); // 3 seconds for intro
+        }
+
+        // Replace the existing showMainMenu function with this:
+function showMainMenu() {
+    gameState.mode = 'menu';
+    mainMenu.style.display = 'flex';
+    levelSection.style.display = 'none';
+    startGameBtn.style.display = 'none';
+    skipIntro.style.display = 'none';
+    
+    // Reset any selections
+    gameState.selectedLevel = 0;
+    document.querySelectorAll('.level-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // Auto-focus on the first button for better navigation
+    setTimeout(() => {
+        singlePlayerBtn.focus();
+    }, 100);
+}
+
+        // Start Single Player Game
+        function startSinglePlayer() {
+            gameState.mode = 'singlePlayer';
+            levelTitle.textContent = 'Select Level';
+            levelButtons.innerHTML = '';
+            
+            // Create level buttons for single player (5 levels)
+            for (let i = 1; i <= 5; i++) {
+                const button = document.createElement('button');
+                button.className = 'menu-button level-btn';
+                button.textContent = `Level ${i}`;
+                button.dataset.level = i;
+                button.addEventListener('click', selectLevel);
+                levelButtons.appendChild(button);
+            }
+            
+            // Auto-select first level
+            document.querySelector('.level-btn').classList.add('active');
+            gameState.selectedLevel = 1;
+            
+            levelSection.style.display = 'block';
+            startGameBtn.style.display = 'block';
+        }
+
+        // Start Multiplayer Game
+        function startMultiplayer() {
+            gameState.mode = 'multiplayer';
+            levelTitle.textContent = 'Select Arena';
+            levelButtons.innerHTML = '';
+            
+            // Create arena buttons for multiplayer (3 arenas)
+            for (let i = 1; i <= 3; i++) {
+                const button = document.createElement('button');
+                button.className = 'menu-button level-btn';
+                button.textContent = `Arena ${i}`;
+                button.dataset.level = i;
+                button.addEventListener('click', selectLevel);
+                levelButtons.appendChild(button);
+            }
+            
+            // Auto-select first arena
+            document.querySelector('.level-btn').classList.add('active');
+            gameState.selectedLevel = 1;
+            
+            levelSection.style.display = 'block';
+            startGameBtn.style.display = 'block';
+        }
+
+        // Select Level
+        function selectLevel(e) {
+            // Remove active class from all level buttons
+            document.querySelectorAll('.level-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Add active class to selected level
+            e.target.classList.add('active');
+            gameState.selectedLevel = parseInt(e.target.dataset.level);
+        }
+
+        // Select Difficulty
+        function selectDifficulty(e) {
+            // Remove active class from all difficulty buttons
+            document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Add active class to selected difficulty
+            e.target.classList.add('active');
+            gameState.difficulty = e.target.dataset.difficulty;
+        }
+
+        // Start Name Entry
+        function startNameEntry() {
+            if (gameState.selectedLevel === 0) {
+                alert('Please select a level first!');
+                return;
+            }
+            
+            mainMenu.style.display = 'none';
+            namePrompt.textContent = gameState.mode === 'multiplayer' ? 
+                'Enter Player Names' : 'Enter Player Name';
+            player2NameInput.style.display = gameState.mode === 'multiplayer' ? 'block' : 'none';
+            nameEntry.style.display = 'flex';
+        }
+
+        // Start Actual Game
+        function startGame() {
+            const player1Name = player1NameInput.value || 'Player 1';
+            const player2Name = player2NameInput.value || 'Player 2';
+            
+            nameEntry.style.display = 'none';
+            gameUI.style.display = 'block';
+            instructions.style.display = 'block';
+            
+            // Show player 2 UI if multiplayer
+            if (gameState.mode === 'multiplayer') {
+                player2UI.style.display = 'block';
+                p2Controls.style.display = 'block';
+            } else {
+                player2UI.style.display = 'none';
+                p2Controls.style.display = 'none';
+            }
+            
+            // Reset game state
+            gameState.players = [];
+            gameState.enemies = [];
+            gameState.bullets = [];
+            gameState.particles = [];
+            gameState.obstacles = [];
+            gameState.wave = 1;
+            gameState.score = 0;
+            gameState.lastWaveTime = Date.now();
+            gameState.currentLevel = gameState.selectedLevel;
+            
+            // Create players
+            const player1Controls = {
+                left: false, right: false, up: false, down: false,
+                shoot: false, reload: false, knife: false,
+                mouseX: config.canvasWidth/2, mouseY: config.canvasHeight/2
+            };
+            
+            gameState.players.push(new Player(
+                200, config.canvasHeight/2, 
+                player1Controls, '#ff0055', player1Name
+            ));
+            
+            // Update UI
+            document.getElementById('player1-name-display').textContent = player1Name;
+            document.getElementById('player1-health').style.width = '100%';
+            document.getElementById('player1-ammo').textContent = 'Pistol: 12/12';
+            
+            if (gameState.mode === 'multiplayer') {
+                const player2Controls = {
+                    left: false, right: false, up: false, down: false,
+                    shoot: false, reload: false, knife: false,
+                    mouseX: config.canvasWidth/2, mouseY: config.canvasHeight/2
+                };
+                
+                gameState.players.push(new Player(
+                    config.canvasWidth - 200, config.canvasHeight/2, 
+                    player2Controls, '#00aaff', player2Name, true
+                ));
+                
+                document.getElementById('player2-name-display').textContent = player2Name;
+                document.getElementById('player2-health').style.width = '100%';
+                document.getElementById('player2-ammo').textContent = 'Pistol: 12/12';
+            }
+            
+            // Generate level
+            generateLevel(gameState.currentLevel);
+            
+            // Start game loop
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Generate Level with Obstacles
+        function generateLevel(level) {
+            gameState.obstacles = [];
+            
+            // Different colors for different levels
+            const levelColors = [
+                '#1a1a2e', '#16213e', '#0f3460', '#533483', '#E94560',
+                '#1B1A17', '#F0A500', '#E45826'
+            ];
+            
+            document.body.style.background = levelColors[level - 1] || '#1a1a2e';
+            
+            // Create obstacles
+            for (let i = 0; i < config.obstacleCount; i++) {
+                let validPosition = false;
+                let obstacle;
+                
+                while (!validPosition) {
+                    const size = Math.random() * 50 + 30;
+                    obstacle = {
+                        x: Math.random() * (config.canvasWidth - size - config.boundaryPadding*2) + config.boundaryPadding,
+                        y: Math.random() * (config.canvasHeight - size - config.boundaryPadding*2) + config.boundaryPadding,
+                        width: size,
+                        height: size,
+                        color: `hsl(${Math.random() * 360}, 70%, 50%)`
+                    };
+                    
+                    // Check if obstacle is too close to players
+                    validPosition = true;
+                    for (const player of gameState.players) {
+                        const dx = player.x - obstacle.x;
+                        const dy = player.y - obstacle.y;
+                        const distance = Math.sqrt(dx*dx + dy*dy);
+                        
+                        if (distance < 100) {
+                            validPosition = false;
+                            break;
+                        }
+                    }
+                    
+                    // Check if obstacle overlaps with other obstacles
+                    for (const other of gameState.obstacles) {
+                        if (rectIntersect(obstacle, other)) {
+                            validPosition = false;
+                            break;
+                        }
+                    }
+                }
+                
+                gameState.obstacles.push(obstacle);
+            }
+            
+            // Spawn initial enemies
+            spawnWave();
+        }
+
+        // Spawn Wave of Enemies
+        function spawnWave() {
+            const difficulty = difficultySettings[gameState.difficulty];
+            const enemyCount = Math.floor(
+                (config.initialEnemies * difficulty.initialEnemiesMultiplier) + 
+                ((gameState.wave - 1) * config.enemiesPerWave * difficulty.enemiesPerWaveMultiplier)
+            );
+            
+            for (let i = 0; i < enemyCount; i++) {
+                let validPosition = false;
+                let enemy;
+                
+                while (!validPosition) {
+                    // Spawn enemies at edges of the arena
+                    const side = Math.floor(Math.random() * 4);
+                    let x, y;
+                    
+                    switch (side) {
+                        case 0: // Top
+                            x = Math.random() * config.canvasWidth;
+                            y = config.boundaryPadding;
+                            break;
+                        case 1: // Right
+                            x = config.canvasWidth - config.boundaryPadding;
+                            y = Math.random() * config.canvasHeight;
+                            break;
+                        case 2: // Bottom
+                            x = Math.random() * config.canvasWidth;
+                            y = config.canvasHeight - config.boundaryPadding;
+                            break;
+                        case 3: // Left
+                            x = config.boundaryPadding;
+                            y = Math.random() * config.canvasHeight;
+                            break;
+                    }
+                    
+                    enemy = new Enemy(x, y);
+                    
+                    // Check if enemy is too close to players
+                    validPosition = true;
+                    for (const player of gameState.players) {
+                        const dx = player.x - enemy.x;
+                        const dy = player.y - enemy.y;
+                        const distance = Math.sqrt(dx*dx + dy*dy);
+                        
+                        if (distance < 150) {
+                            validPosition = false;
+                            break;
+                        }
+                    }
+                }
+                
+                gameState.enemies.push(enemy);
+            }
+            
+            // Update wave indicator
+            document.getElementById('wave-indicator').textContent = `Wave: ${gameState.wave}`;
+        }
+
+        // Check Rectangle Intersection
+        function rectIntersect(rect1, rect2) {
+            return rect1.x < rect2.x + rect2.width &&
+                   rect1.x + rect1.width > rect2.x &&
+                   rect1.y < rect2.y + rect2.height &&
+                   rect1.y + rect1.height > rect2.y;
+        }
+
+        // Game Loop
+        function gameLoop() {
+            if (gameState.mode === 'singlePlayer' || gameState.mode === 'multiplayer') {
+                updateGame();
+                drawGame();
+                requestAnimationFrame(gameLoop);
+            }
+        }
+
+        // Update Game State
+        function updateGame() {
+            // Update players
+            for (const player of gameState.players) {
+                player.update();
+                
+                // Update UI for player
+                const playerUI = player.isPlayer2 ? 
+                    document.getElementById('player2-ui') : 
+                    document.getElementById('player1-ui');
+                
+                playerUI.querySelector('.health-fill').style.width = `${(player.health / player.maxHealth) * 100}%`;
+                
+                const weapon = player.weapons[player.currentWeapon];
+                const weaponName = player.currentWeapon.charAt(0).toUpperCase() + player.currentWeapon.slice(1);
+                const ammoText = player.isReloading ? 
+                    `Reloading ${weaponName}...` : 
+                    `${weaponName}: ${weapon.ammo}/${weapon.maxAmmo}`;
+                
+                playerUI.querySelector('.ammo-counter').textContent = ammoText;
+            }
+            
+            // Update enemies
+            for (let i = gameState.enemies.length - 1; i >= 0; i--) {
+                const enemy = gameState.enemies[i];
+                enemy.update();
+                
+                // Check collision with players
+                for (const player of gameState.players) {
+                    if (rectIntersect(enemy, player)) {
+                        player.takeDamage(config.enemyDamage * difficultySettings[gameState.difficulty].enemyDamageMultiplier);
+                        
+                        // Push player away
+                        const dx = player.x - enemy.x;
+                        const dy = player.y - enemy.y;
+                        const distance = Math.sqrt(dx*dx + dy*dy);
+                        
+                        if (distance > 0) {
+                            player.x += (dx / distance) * 10;
+                            player.y += (dy / distance) * 10;
+                        }
+                    }
+                }
+            }
+            
+            // Update bullets
+            for (let i = gameState.bullets.length - 1; i >= 0; i--) {
+                const bullet = gameState.bullets[i];
+                bullet.x += bullet.speedX;
+                bullet.y += bullet.speedY;
+                
+                // Remove bullets that go out of bounds
+                if (bullet.x < 0 || bullet.x > config.canvasWidth || 
+                    bullet.y < 0 || bullet.y > config.canvasHeight) {
+                    gameState.bullets.splice(i, 1);
+                    continue;
+                }
+                
+                // Check collision with enemies
+                for (let j = gameState.enemies.length - 1; j >= 0; j--) {
+                    const enemy = gameState.enemies[j];
+                    
+                    if (bullet.x > enemy.x && bullet.x < enemy.x + enemy.width &&
+                        bullet.y > enemy.y && bullet.y < enemy.y + enemy.height) {
+                        
+                        if (enemy.takeDamage(25)) { // Bullet damage
+                            gameState.enemies.splice(j, 1);
+                        }
+                        
+                        // Create hit particles
+                        for (let k = 0; k < 5; k++) {
+                            gameState.particles.push({
+                                x: bullet.x,
+                                y: bullet.y,
+                                size: Math.random() * 3 + 1,
+                                color: bullet.color,
+                                speedX: (Math.random() - 0.5) * 5,
+                                speedY: (Math.random() - 0.5) * 5,
+                                life: 20
+                            });
+                        }
+                        
+                        gameState.bullets.splice(i, 1);
+                        break;
+                    }
+                }
+                
+                // Check collision with obstacles
+                for (const obstacle of gameState.obstacles) {
+                    if (bullet.x > obstacle.x && bullet.x < obstacle.x + obstacle.width &&
+                        bullet.y > obstacle.y && bullet.y < obstacle.y + obstacle.height) {
+                        
+                        // Create hit particles
+                        for (let k = 0; k < 3; k++) {
+                            gameState.particles.push({
+                                x: bullet.x,
+                                y: bullet.y,
+                                size: Math.random() * 3 + 1,
+                                color: obstacle.color,
+                                speedX: (Math.random() - 0.5) * 5,
+                                speedY: (Math.random() - 0.5) * 5,
+                                life: 15
+                            });
+                        }
+                        
+                        gameState.bullets.splice(i, 1);
+                        break;
+                    }
+                }
+            }
+            
+            // Update particles
+            for (let i = gameState.particles.length - 1; i >= 0; i--) {
+                const particle = gameState.particles[i];
+                particle.x += particle.speedX;
+                particle.y += particle.speedY;
+                particle.life--;
+                
+                if (particle.life <= 0) {
+                    gameState.particles.splice(i, 1);
+                }
+            }
+            
+            // Check if all players are dead
+            let allPlayersDead = true;
+            for (const player of gameState.players) {
+                if (player.health > 0) {
+                    allPlayersDead = false;
+                    break;
+                }
+            }
+            
+            if (allPlayersDead) {
+                gameOverScreen();
+                return;
+            }
+            
+            // Check if all enemies are dead and spawn new wave
+if (gameState.enemies.length === 0 && Date.now() - gameState.lastWaveTime > config.waveCooldown) {
+    gameState.wave++;
+    gameState.lastWaveTime = Date.now();
+    
+    // Check if player completed all waves for current level
+    const maxWaves = 2;
+    
+    if (gameState.wave > maxWaves) {
+        // Player completed the level - show victory screen
+        gameOverScreen(true);
+        return;
+    } else {
+        spawnWave();
+    }
+}
+            // Update score
+            document.getElementById('score-counter').textContent = `Score: ${gameState.score}`;
+            
+            // Reduce screen shake
+            if (gameState.screenShake > 0) {
+                gameState.screenShake--;
+            }
+        }
+
+        // Draw Game
+        function drawGame() {
+            // Clear canvas with screen shake effect
+            let offsetX = 0;
+            let offsetY = 0;
+            
+            if (gameState.screenShake > 0) {
+                offsetX = (Math.random() - 0.5) * gameState.screenShake;
+                offsetY = (Math.random() - 0.5) * gameState.screenShake;
+            }
+            
+            ctx.setTransform(1, 0, 0, 1, offsetX, offsetY);
+            ctx.clearRect(0, 0, config.canvasWidth, config.canvasHeight);
+            
+            // Draw arena boundaries
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(
+                config.boundaryPadding, 
+                config.boundaryPadding, 
+                config.canvasWidth - config.boundaryPadding*2, 
+                config.canvasHeight - config.boundaryPadding*2
+            );
+            
+            // Draw obstacles
+            for (const obstacle of gameState.obstacles) {
+                ctx.fillStyle = obstacle.color;
+                ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                
+                // Add glow effect
+                ctx.shadowColor = obstacle.color;
+                ctx.shadowBlur = 10;
+                ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                ctx.shadowBlur = 0;
+            }
+            
+            // Draw players
+            for (const player of gameState.players) {
+                if (player.health > 0) {
+                    player.draw();
+                }
+            }
+            
+            // Draw enemies
+            for (const enemy of gameState.enemies) {
+                enemy.draw();
+            }
+            
+            // Draw bullets
+            for (const bullet of gameState.bullets) {
+                ctx.fillStyle = bullet.color;
+                ctx.beginPath();
+                ctx.arc(bullet.x, bullet.y, bullet.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Add glow effect
+                ctx.shadowColor = bullet.color;
+                ctx.shadowBlur = 5;
+                ctx.beginPath();
+                ctx.arc(bullet.x, bullet.y, bullet.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+            
+            // Draw particles
+            for (const particle of gameState.particles) {
+                ctx.fillStyle = particle.color;
+                ctx.globalAlpha = particle.life / 30;
+                ctx.beginPath();
+                ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+            
+            // Reset transform
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+        }
+
+        // Game Over Screen
+        function gameOverScreen(victory = false) {
+            gameState.mode = 'gameOver';
+            gameOver.style.display = 'flex';
+            gameUI.style.display = 'none';
+            instructions.style.display = 'none';
+            
+            if (victory) {
+                document.querySelector('.game-over-title').textContent = 'VICTORY!';
+                document.querySelector('.game-over-title').style.textShadow = '0 0 10px #00ff00';
+            } else {
+                document.querySelector('.game-over-title').textContent = 'GAME OVER';
+                document.querySelector('.game-over-title').style.textShadow = '0 0 10px #ff0000';
+            }
+            
+            document.getElementById('final-score').textContent = `Final Score: ${gameState.score}`;
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            // Menu buttons
+            singlePlayerBtn.addEventListener('click', startSinglePlayer);
+            multiplayerBtn.addEventListener('click', startMultiplayer);
+            startGameBtn.addEventListener('click', startNameEntry);
+            confirmNamesBtn.addEventListener('click', startGame);
+           restartBtn.addEventListener('click', () => {
+    gameOver.style.display = 'none';
+    showMainMenu();
+});
+            menuBtn.addEventListener('click', showMainMenu);
+            quitBtn.addEventListener('click', () => {
+                if (confirm('Are you sure you want to quit?')) {
+                    window.close();
+                }
+            });
+            
+            // Difficulty buttons
+            document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                btn.addEventListener('click', selectDifficulty);
+            });
+            
+            // Keyboard controls
+            document.addEventListener('keydown', (e) => {
+                // Skip intro with Escape
+                if (e.key === 'Escape' && gameState.mode === 'intro') {
+                    introScreen.style.display = 'none';
+                    teamCredits.style.display = 'none';
+                    showMainMenu();
+                }
+                
+                // Player 1 controls (WASD)
+                if (gameState.players.length > 0) {
+                    const player1 = gameState.players[0];
+                    
+                    switch (e.key) {
+                        case 'a': player1.controls.left = true; break;
+                        case 'd': player1.controls.right = true; break;
+                        case 'w': player1.controls.up = true; break;
+                        case 's': player1.controls.down = true; break;
+                        case ' ': 
+                            if (!player1.controls.shoot) {
+                                player1.shoot();
+                                player1.controls.shoot = true;
+                            }
+                            break;
+                        case 'r': player1.reload(); break;
+                        case 'e': player1.useKnife(); break;
+                        case '1': 
+                            if (player1.currentWeapon === 'pistol') {
+                                player1.switchWeapon('rifle');
+                            } else {
+                                player1.switchWeapon('pistol');
+                            }
+                            break;
+                    }
+                }
+                
+                // Player 2 controls (Arrow keys)
+                if (gameState.players.length > 1) {
+                    const player2 = gameState.players[1];
+                    
+                    switch (e.key) {
+                        case 'ArrowLeft': player2.controls.left = true; break;
+                        case 'ArrowRight': player2.controls.right = true; break;
+                        case 'ArrowUp': player2.controls.up = true; break;
+                        case 'ArrowDown': player2.controls.down = true; break;
+                        case 'Enter': 
+                            if (!player2.controls.shoot) {
+                                player2.shoot();
+                                player2.controls.shoot = true;
+                            }
+                            break;
+                        case 'Shift': player2.reload(); break;
+                        case 'Control': player2.useKnife(); break;
+                        case 'u': 
+                            if (player2.currentWeapon === 'pistol') {
+                                player2.switchWeapon('rifle');
+                            } else {
+                                player2.switchWeapon('pistol');
+                            }
+                            break;
+                    }
+                }
+            });
+            
+            document.addEventListener('keyup', (e) => {
+                // Player 1 controls
+                if (gameState.players.length > 0) {
+                    const player1 = gameState.players[0];
+                    
+                    switch (e.key) {
+                        case 'a': player1.controls.left = false; break;
+                        case 'd': player1.controls.right = false; break;
+                        case 'w': player1.controls.up = false; break;
+                        case 's': player1.controls.down = false; break;
+                        case ' ': player1.controls.shoot = false; break;
+                    }
+                }
+                
+                // Player 2 controls
+                if (gameState.players.length > 1) {
+                    const player2 = gameState.players[1];
+                    
+                    switch (e.key) {
+                        case 'ArrowLeft': player2.controls.left = false; break;
+                        case 'ArrowRight': player2.controls.right = false; break;
+                        case 'ArrowUp': player2.controls.up = false; break;
+                        case 'ArrowDown': player2.controls.down = false; break;
+                        case 'Enter': player2.controls.shoot = false; break;
+                    }
+                }
+            });
+            
+            // Mouse movement for aiming
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                
+                const mouseX = (e.clientX - rect.left) * scaleX;
+                const mouseY = (e.clientY - rect.top) * scaleY;
+                
+                if (gameState.players.length > 0) {
+                    gameState.players[0].controls.mouseX = mouseX;
+                    gameState.players[0].controls.mouseY = mouseY;
+                }
+                
+                if (gameState.players.length > 1) {
+                    gameState.players[1].controls.mouseX = mouseX;
+                    gameState.players[1].controls.mouseY = mouseY;
+                }
+            });
+            
+            // Prevent context menu on right click
+            canvas.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+            });
+        }
+
+        // Start the game when page loads
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
